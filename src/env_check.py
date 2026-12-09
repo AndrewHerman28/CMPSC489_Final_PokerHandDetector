@@ -1,12 +1,4 @@
-"""
-env_check.py - Phase 1
-Imports every library the project uses and prints versions for the Materials slide.
 
-Install first (PyCharm Terminal, with the project venv active):
-    1) PyTorch (macOS): pip3 install torch torchvision
-       (Apple Silicon Macs get GPU support via MPS automatically)
-    2) pip install ultralytics opencv-python matplotlib pandas pyyaml
-"""
 
 # --- Standard library ---
 import os

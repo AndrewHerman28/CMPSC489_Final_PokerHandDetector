@@ -1,26 +1,3 @@
-"""
-predict.py - Phase 5
-Detects the cards in a photo, names the poker hand, and saves an annotated image
-to outputs/predictions/.
-
-Pipeline (card-first):
-  1. OpenCV finds each card's outline (white cards on a darker background).
-  2. Each card is cropped and straightened, then placed on a dark 640x640 canvas at
-     3 sizes (card height = 20%, 25%, 30% of the frame) - the size range the model
-     reads best, measured on real test photos (a card filling the frame is rarely detected).
-  3. All corner detections from all 3 sizes vote for that card's label
-     (confidences of the same label add up; both corners agreeing wins).
-  4. Labels are assigned greedily by score, so two physical cards can never
-     get the same label (the weaker card falls back to its next-best label).
-Fallback: if exactly 5 cards can't be outlined (cards touching/overlapping, light
-background), it runs the old whole-image method at imgsz=1280 with the adaptive
-confidence threshold and duplicate-label removal.
-
-Usage:
-    python3 predict.py test_photos/IMG_0001.jpg
-    python3 predict.py test_photos/
-"""
-
 import sys
 from pathlib import Path
 
@@ -33,13 +10,13 @@ from src.hand_eval import evaluate_hand
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 MODEL = PROJECT_DIR / "Final" / "models" / "best.pt"
 OUT_DIR = PROJECT_DIR / "Final" / "outputs" / "predictions"
-IMG_EXTS = {".jpg", ".jpeg", ".png", ".bmp"}  # iPhone HEIC photos: export/convert to JPG first
+IMG_EXTS = {".jpg", ".jpeg", ".png", ".bmp"}
 
 CARDS_NEEDED = 5
 
 # --- Card-first settings ---
 CROP_W, CROP_H = 400, 560        # straightened card size (2.5 x 3.5 in. card ratio)
-CANVAS = 640                     # model input size
+CANVAS = 640                    # model input size
 CARD_SCALES = (0.20, 0.25, 0.30) # card height as a fraction of the canvas; votes are pooled
 BG_COLOR = (35, 35, 35)          # dark background around the card, like the training images
 CARD_MIN_CONF = 0.05             # corner detections below this are ignored
@@ -55,9 +32,7 @@ FULL_IMGSZ = 1280
 CONF_START, CONF_STEP, CONF_MIN = 0.70, 0.05, 0.10
 
 
-# ======================================================================
 # 1. Find card outlines
-# ======================================================================
 def order_points(pts):
     """Order 4 points as top-left, top-right, bottom-right, bottom-left."""
     pts = np.array(pts, dtype=np.float32).reshape(4, 2)
@@ -122,8 +97,6 @@ def expand(pts, frac):
 
 
 def warp_card(img, pts):
-    """Straightens one card to an upright CROP_W x CROP_H image (portrait).
-    Returns (card_image, matrix_from_card_to_photo)."""
     tl, tr, br, bl = pts
     if np.linalg.norm(tr - tl) > np.linalg.norm(br - tr):   # long side is horizontal -> rotate 90 deg
         pts = np.array([tr, br, bl, tl], dtype=np.float32)
@@ -135,8 +108,6 @@ def warp_card(img, pts):
 
 
 def place_on_canvas(card, scale):
-    """Centers the card on a dark CANVAS x CANVAS image at the given height fraction.
-    Returns (canvas, (x0, y0, k)) where k = canvas pixels per card pixel."""
     h = int(CANVAS * scale)
     k = h / card.shape[0]
     w = int(card.shape[1] * k)
@@ -146,11 +117,8 @@ def place_on_canvas(card, scale):
     return canvas, (x0, y0, k)
 
 
-# ======================================================================
 # 2-4. Detect corners per card, vote, assign unique labels
-# ======================================================================
 def to_photo_coords(xyxy, placement, M_inv):
-    """Maps a box from canvas coordinates back to a polygon in the original photo."""
     x0, y0, k = placement
     x1, y1, x2, y2 = xyxy
     x1, x2 = (x1 - x0) / k, (x2 - x0) / k
@@ -206,9 +174,7 @@ def detect_card_first(model, img, stem):
     return [cards[i] for i in np.argsort(centers[:, axis])]
 
 
-# ======================================================================
 # Fallback: whole image at high resolution
-# ======================================================================
 def thresholds():
     t = CONF_START
     while t >= CONF_MIN - 1e-9:
@@ -233,9 +199,7 @@ def detect_whole_image(model, img):
     return cards, t
 
 
-# ======================================================================
 # Classify, draw, run
-# ======================================================================
 def classify(cards):
     labels = [c["label"] for c in cards if c["label"]]
     if len(cards) != CARDS_NEEDED:

@@ -1,10 +1,4 @@
-"""
-validate.py - Phase 4
-Evaluates models/best.pt on the held-out TEST split (1,010 images never used in training).
-Saves PR/F1/P/R curves + confusion matrix to runs/test_eval/ and prints the most-confused card pairs.
 
-Runs on CPU (MPS hits the same macOS 13.2 bug as training). Takes a few minutes.
-"""
 
 from pathlib import Path
 

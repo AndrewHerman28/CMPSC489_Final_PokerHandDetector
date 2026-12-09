@@ -1,13 +1,4 @@
-"""
-check_dataset.py - Phase 2
-1) Fixes data.yaml paths (backs up the original to data_original.yaml)
-2) Counts images/labels per split and flags missing or empty label files
-3) Counts boxes per class (train split) -> class balance for the slides
-4) Draws labeled boxes on random training images -> outputs/label_check/
-5) Copies 10 random training images -> outputs/training_samples/ (for the PPT)
 
-Edit DATASET_DIR if your unzipped Roboflow folder is somewhere else.
-"""
 
 import random
 import shutil

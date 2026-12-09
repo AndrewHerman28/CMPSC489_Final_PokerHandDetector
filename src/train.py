@@ -1,16 +1,3 @@
-"""
-train.py - Phase 3
-Fine-tunes YOLO26n (COCO-pretrained) on the 52-class playing card dataset using the Apple GPU (MPS).
-
-Usage (PyCharm Terminal, from the Final folder):
-    caffeinate -i python3 train.py      # caffeinate keeps the Mac awake while training
-
-Steps:
-    1) Set SMOKE_TEST = True, run once (a few minutes) to catch errors
-    2) Set SMOKE_TEST = False, run the real training
-    3) If it gets interrupted, set RESUME = True and run again
-"""
-
 import os
 os.environ["PYTORCH_ENABLE_MPS_FALLBACK"] = "1"   # CPU fallback for any op MPS doesn't support
 

@@ -1,7 +1,3 @@
-"""
-hand_eval.py - Phase 5
-Rule-based poker hand evaluator. Input: 5 card labels like ["AH", "KH", "QH", "JH", "10H"].
-"""
 
 from collections import Counter
 
@@ -11,7 +7,6 @@ SUIT_NAMES = {"C": "Clubs", "D": "Diamonds", "H": "Hearts", "S": "Spades"}
 
 
 def parse_card(label):
-    """'10H' -> (10, 'H'),  'AS' -> (14, 'S')"""
     rank, suit = label[:-1], label[-1]
     if rank not in RANK_VALUES or suit not in SUIT_NAMES:
         raise ValueError(f"Unknown card label: {label}")
@@ -19,7 +14,6 @@ def parse_card(label):
 
 
 def is_straight(values):
-    """values = sorted unique ranks. Returns True for 5 consecutive ranks, incl. A-2-3-4-5."""
     if len(values) != 5:
         return False
     if values[-1] - values[0] == 4:

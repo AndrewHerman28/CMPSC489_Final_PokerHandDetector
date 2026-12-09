@@ -1,16 +1,3 @@
-"""
-evaluate.py - Phase 6
-Runs predict.py on every photo listed in test_photos/ground_truth.csv, compares the
-predicted cards and hand with the true ones, and prints the numbers for the slides.
-
-Outputs:
-  outputs/results.csv            one row per photo (true vs predicted, correct yes/no)
-  outputs/predictions/*_pred.jpg annotated images (from predict.py)
-
-Usage (from the Final folder):
-    python3 evaluate.py
-"""
-
 import csv
 from collections import Counter
 from pathlib import Path

@@ -1,10 +1,5 @@
-"""
-test_hand_eval.py - Phase 5
-Checks the evaluator with one hard-coded hand per hand type (no images needed).
-Run: python3 test_hand_eval.py
-"""
 
-from src.hand_eval import evaluate_hand
+from hand_eval import evaluate_hand
 
 CASES = [
     (["AH", "KH", "QH", "JH", "10H"], "Royal Flush"),
